@@ -112,3 +112,5 @@ python -m compileall -q migreplay
 Add a self-contained synthetic directory under `examples/` with schema, seed, up/down SQL, `case.json`, and independently handwritten `expected.json`. Include the failing and repaired variants, exact expected counts, source positions and invariants. The shipped cases cover lost note bodies, NULL/default replacement, foreign-key table rebuilds and backup restoration. See [examples/README.md](examples/README.md).
 
 MIT © 2026 cloudwallker.
+
+Run `migreplay validate --manifest examples/notes-loss/case.json` to check a manifest and load its referenced sources before rehearsal. It prints migration and assertion counts without executing SQL or creating reports.
