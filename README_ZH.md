@@ -112,3 +112,5 @@ python -m compileall -q migreplay
 在 `examples/` 添加独立合成目录，包含 schema、seed、up/down SQL、`case.json` 和独立手写的 `expected.json`。请提供失败及修复变体、准确计数、来源位置和不变量。内置示例包括正文丢失、NULL/default 替换、外键表重建与备份恢复，见[示例说明](examples/README.md)。
 
 MIT © 2026 cloudwallker。
+
+运行 `migreplay validate --manifest examples/notes-loss/case.json` 可以在预演前检查清单、加载引用的文件，并查看迁移和断言数量。该命令不会执行 SQL 或写入报告。

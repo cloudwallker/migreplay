@@ -48,10 +48,16 @@ def main(argv=None):
     run = commands.add_parser('run')
     run.add_argument('--manifest', required=True, type=Path)
     run.add_argument('--out-dir', type=Path, default=Path('reports/run'))
+    validate = commands.add_parser('validate', help='Load a case and its SQL sources without running migrations.')
+    validate.add_argument('--manifest', required=True, type=Path)
     demo = commands.add_parser('demo')
     demo.add_argument('--out-dir', type=Path, default=Path('reports/demo'))
     try:
         args = parser.parse_args(argv)
+        if args.command == 'validate':
+            case = load_case(args.manifest.absolute(), Limits())
+            print(f'valid migrations={len(case.migrations)} assertions={len(case.assertions)}')
+            return 0
         if args.command == 'run':
             summary = _run(args.manifest, args.out_dir)
             _print(summary)
