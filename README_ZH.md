@@ -37,6 +37,8 @@ migreplay demo --out-dir reports/installed-demo
 
 安装包包含两个演示案例。HTML 使用系统字体、原生折叠区和内部锚点，支持离线、键盘导航和 390px 视口。
 
+用 `python -m migreplay demo --case notes-preserved --out-dir reports/preserved` 单独演练保留数据的迁移。选择 `notes-loss` 可演练数据损失案例。
+
 ## 输入清单
 
 ```json
@@ -112,3 +114,5 @@ python -m compileall -q migreplay
 在 `examples/` 添加独立合成目录，包含 schema、seed、up/down SQL、`case.json` 和独立手写的 `expected.json`。请提供失败及修复变体、准确计数、来源位置和不变量。内置示例包括正文丢失、NULL/default 替换、外键表重建与备份恢复，见[示例说明](examples/README.md)。
 
 MIT © 2026 cloudwallker。
+
+运行 `migreplay validate --manifest examples/notes-loss/case.json` 可以在预演前检查清单、加载引用的文件，并查看迁移和断言数量。该命令不会执行 SQL 或写入报告。
