@@ -37,6 +37,8 @@ migreplay demo --out-dir reports/installed-demo
 
 Both demo cases are bundled in the installed package. Reports use system fonts, native expandable sections, and internal anchors; they work offline with keyboard navigation and a 390px viewport.
 
+Run `python -m migreplay demo --case notes-preserved --out-dir reports/preserved` to rehearse only the passing migration. Choose `notes-loss` to exercise the data-loss result.
+
 ## Describe a case
 
 ```json

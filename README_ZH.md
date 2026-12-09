@@ -37,6 +37,8 @@ migreplay demo --out-dir reports/installed-demo
 
 安装包包含两个演示案例。HTML 使用系统字体、原生折叠区和内部锚点，支持离线、键盘导航和 390px 视口。
 
+用 `python -m migreplay demo --case notes-preserved --out-dir reports/preserved` 单独演练保留数据的迁移。选择 `notes-loss` 可演练数据损失案例。
+
 ## 输入清单
 
 ```json

@@ -94,6 +94,15 @@ class CliTests(unittest.TestCase):
             self.assertFalse((source / 'new').exists())
             self.assertEqual(before, {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in source.iterdir()})
 
+    def test_selected_demo_rehearses_one_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'selected'
+            result = self.invoke('demo', '--case', 'notes-preserved', '--out-dir', output)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([child.name for child in output.iterdir()], ['notes-preserved'])
+            report = json.loads((output / 'notes-preserved' / 'report.json').read_text(encoding='utf-8'))
+            self.assertEqual(report['summary']['status'], 'passed')
+
     def test_demo_and_version(self):
         self.assertIn('SQLite', self.invoke('--version').stdout)
         with tempfile.TemporaryDirectory() as tmp:

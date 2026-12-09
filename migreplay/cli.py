@@ -48,7 +48,9 @@ def main(argv=None):
     run = commands.add_parser('run')
     run.add_argument('--manifest', required=True, type=Path)
     run.add_argument('--out-dir', type=Path, default=Path('reports/run'))
+    demo_cases = ('notes-loss', 'notes-preserved')
     demo = commands.add_parser('demo')
+    demo.add_argument('--case', choices=demo_cases, help='Rehearse only the selected bundled migration case.')
     demo.add_argument('--out-dir', type=Path, default=Path('reports/demo'))
     try:
         args = parser.parse_args(argv)
@@ -58,7 +60,7 @@ def main(argv=None):
             return summary.exit_code
         destination = validate_destination(args.out_dir, ())
         results = []
-        for name in ('notes-loss', 'notes-preserved'):
+        for name in ((args.case,) if args.case else demo_cases):
             manifest = Path(str(files('migreplay').joinpath('demo_cases', name, 'case.json')))
             summary = _run(manifest, destination / name)
             _print(summary, name)
