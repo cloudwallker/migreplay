@@ -19,6 +19,13 @@ class CliTests(unittest.TestCase):
     def run_case(self, manifest, output):
         return self.invoke('run', '--manifest', manifest, '--out-dir', output)
 
+    def test_validate_case_without_running_sql(self):
+        manifest = ROOT / 'examples' / 'notes-loss' / 'case.json'
+        result = self.invoke('validate', '--manifest', manifest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('valid migrations=', result.stdout)
+        self.assertNotEqual(self.invoke('validate', '--manifest', manifest.parent / 'missing.json').returncode, 0)
+
     def test_cli_runs_real_sql(self):
         with tempfile.TemporaryDirectory() as tmp:
             parent = Path(tmp)
