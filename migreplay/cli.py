@@ -1,5 +1,6 @@
 """Run the same real rehearsal pipeline for user manifests and bundled demos."""
 import argparse
+import hashlib
 import json
 from importlib.resources import files
 from pathlib import Path
@@ -52,7 +53,9 @@ def main(argv=None):
     demo_cases = ('notes-loss', 'notes-preserved')
     validate = commands.add_parser('validate', help='Load a case and its SQL sources without running migrations.')
     validate.add_argument('--manifest', required=True, type=Path)
-    validate.add_argument('--plan', action='store_true', help='Show migration order and statement counts as JSON.')
+    view = validate.add_mutually_exclusive_group()
+    view.add_argument('--fingerprint', action='store_true', help='Hash the input bundle without executing SQL.')
+    view.add_argument('--plan', action='store_true', help='Show migration order and statement counts as JSON.')
     demo = commands.add_parser('demo')
     demo.add_argument('--case', choices=demo_cases, help='Rehearse only the selected bundled migration case.')
     demo.add_argument('--out-dir', type=Path, default=Path('reports/demo'))
@@ -60,6 +63,12 @@ def main(argv=None):
         args = parser.parse_args(argv)
         if args.command == 'validate':
             case = load_case(args.manifest.absolute(), Limits())
+            if args.fingerprint:
+                manifest = [[s.label, s.bytes, s.sha256] for s in case.sources]
+                payload = json.dumps(manifest, separators=(',', ':'), ensure_ascii=True).encode('ascii')
+                print(json.dumps({'sha256': hashlib.sha256(payload).hexdigest(), 'sources': len(manifest),
+                                  'bytes': sum(s.bytes for s in case.sources)}))
+                return 0
             if args.plan:
                 print(json.dumps({
                     'up': [{'id': m.id, 'statements': len(m.up)} for m in case.migrations],

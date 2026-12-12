@@ -44,6 +44,24 @@ class CliTests(unittest.TestCase):
             self.assertEqual(data['down'][-1]['id'], '001')
             self.assertNotIn('987654', result.stdout)
 
+    def test_input_fingerprint_survives_relocation_and_detects_sql_changes(self):
+        source = ROOT / 'examples' / 'notes-loss'
+        def fingerprint(folder):
+            result = self.invoke('validate', '--manifest', folder / 'case.json', '--fingerprint')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(str(folder), result.stdout)
+            self.assertNotIn('SELECT', result.stdout)
+            return json.loads(result.stdout)
+        with tempfile.TemporaryDirectory() as tmp:
+            clone = shutil.copytree(source, Path(tmp) / 'case')
+            before = fingerprint(source)
+            self.assertEqual(before, fingerprint(clone))
+            self.assertGreater(before['sources'], 1)
+            self.assertRegex(before['sha256'], '^[0-9a-f]{64}$')
+            with (clone / '001.up.sql').open('a', encoding='utf-8') as out:
+                out.write('\nSELECT 987654;')
+            self.assertNotEqual(before['sha256'], fingerprint(clone)['sha256'])
+
     def test_cli_runs_real_sql(self):
         with tempfile.TemporaryDirectory() as tmp:
             parent = Path(tmp)

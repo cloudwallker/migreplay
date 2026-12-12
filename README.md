@@ -118,3 +118,5 @@ MIT © 2026 cloudwallker.
 Run `migreplay validate --manifest examples/notes-loss/case.json` to check a manifest and load its referenced sources before rehearsal. It prints migration and assertion counts without executing SQL or creating reports.
 
 Preview a rehearsal with `migreplay validate --manifest examples/notes-loss/case.json --plan`. The JSON lists forward and reverse steps, statement counts, assertions and allowances without executing or printing SQL.
+
+Use `validate --manifest case.json --fingerprint` before a replay to compare input bundles across machines. The digest covers source labels, lengths and exact file hashes in load order. Output omits SQL text and local paths.
