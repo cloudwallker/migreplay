@@ -116,3 +116,5 @@ Add a self-contained synthetic directory under `examples/` with schema, seed, up
 MIT © 2026 cloudwallker.
 
 Run `migreplay validate --manifest examples/notes-loss/case.json` to check a manifest and load its referenced sources before rehearsal. It prints migration and assertion counts without executing SQL or creating reports.
+
+Preview a rehearsal with `migreplay validate --manifest examples/notes-loss/case.json --plan`. The JSON lists forward and reverse steps, statement counts, assertions and allowances without executing or printing SQL.

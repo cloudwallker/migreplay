@@ -26,6 +26,24 @@ class CliTests(unittest.TestCase):
         self.assertIn('valid migrations=', result.stdout)
         self.assertNotEqual(self.invoke('validate', '--manifest', manifest.parent / 'missing.json').returncode, 0)
 
+    def test_plan_orders_down_in_reverse_without_printing_sql(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            case_dir = Path(tmp) / 'case'
+            shutil.copytree(ROOT / 'examples' / 'notes-loss', case_dir)
+            path = case_dir / 'case.json'
+            case = json.loads(path.read_text(encoding='utf-8'))
+            for mode in ('up', 'down'):
+                (case_dir / f'002.{mode}.sql').write_text('SELECT 987654;', encoding='utf-8')
+            case['migrations'].append({'id': '002', 'up': '002.up.sql', 'down': '002.down.sql'})
+            path.write_text(json.dumps(case), encoding='utf-8')
+            result = self.invoke('validate', '--manifest', path, '--plan')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            data = json.loads(result.stdout)
+            self.assertEqual([step['id'] for step in data['up']], ['001', '002'])
+            self.assertEqual(data['down'][0], {'id': '002', 'statements': 1})
+            self.assertEqual(data['down'][-1]['id'], '001')
+            self.assertNotIn('987654', result.stdout)
+
     def test_cli_runs_real_sql(self):
         with tempfile.TemporaryDirectory() as tmp:
             parent = Path(tmp)

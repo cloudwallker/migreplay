@@ -116,3 +116,5 @@ python -m compileall -q migreplay
 MIT © 2026 cloudwallker。
 
 运行 `migreplay validate --manifest examples/notes-loss/case.json` 可以在预演前检查清单、加载引用的文件，并查看迁移和断言数量。该命令不会执行 SQL 或写入报告。
+
+用 `migreplay validate --manifest examples/notes-loss/case.json --plan` 预览迁移计划。JSON 包含正向和逆向顺序、各步语句数、断言及豁免数量，不执行或打印 SQL。
