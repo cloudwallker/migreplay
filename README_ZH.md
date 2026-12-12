@@ -120,3 +120,7 @@ MIT © 2026 cloudwallker。
 用 `migreplay validate --manifest examples/notes-loss/case.json --plan` 预览迁移计划。JSON 包含正向和逆向顺序、各步语句数、断言及豁免数量，不执行或打印 SQL。
 
 重放前可用 `validate --manifest case.json --fingerprint` 跨机器核对输入。摘要按读取顺序包含来源标识、字节数和文件哈希，输出不含 SQL 正文或本地路径。
+
+## 将计划与输入指纹对应
+
+`migreplay validate --manifest examples/notes-loss/case.json --plan --fingerprint` 将两种结果合并在一个 JSON 对象中。语句数与指纹来自同一次加载的输入，避免两条命令之间文件发生变化。操作不会执行 SQL 或写报告，单独使用各参数时输出格式保持原样。

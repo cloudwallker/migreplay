@@ -62,6 +62,16 @@ class CliTests(unittest.TestCase):
                 out.write('\nSELECT 987654;')
             self.assertNotEqual(before['sha256'], fingerprint(clone)['sha256'])
 
+    def test_plan_and_fingerprint_cover_the_same_loaded_sources(self):
+        args = ('validate', '--manifest', ROOT / 'examples' / 'notes-loss' / 'case.json')
+        single = [self.invoke(*args, flag) for flag in ('--plan', '--fingerprint')]
+        result = self.invoke(*args, '--plan', '--fingerprint')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), {**json.loads(single[0].stdout),
+                                                    **json.loads(single[1].stdout)})
+        self.assertNotIn('SELECT', result.stdout)
+        self.assertNotIn(str(ROOT), result.stdout)
+
     def test_cli_runs_real_sql(self):
         with tempfile.TemporaryDirectory() as tmp:
             parent = Path(tmp)

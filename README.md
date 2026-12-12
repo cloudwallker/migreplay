@@ -120,3 +120,7 @@ Run `migreplay validate --manifest examples/notes-loss/case.json` to check a man
 Preview a rehearsal with `migreplay validate --manifest examples/notes-loss/case.json --plan`. The JSON lists forward and reverse steps, statement counts, assertions and allowances without executing or printing SQL.
 
 Use `validate --manifest case.json --fingerprint` before a replay to compare input bundles across machines. The digest covers source labels, lengths and exact file hashes in load order. Output omits SQL text and local paths.
+
+## Pin the plan to its input
+
+`migreplay validate --manifest examples/notes-loss/case.json --plan --fingerprint` returns both views in one JSON object. The statement counts and digest come from the same loaded input. No SQL runs and no report files are written. Each flag used alone retains its original output.
