@@ -124,3 +124,7 @@ MIT © 2026 cloudwallker。
 ## 将计划与输入指纹对应
 
 `migreplay validate --manifest examples/notes-loss/case.json --plan --fingerprint` 将两种结果合并在一个 JSON 对象中。语句数与指纹来自同一次加载的输入，避免两条命令之间文件发生变化。操作不会执行 SQL 或写报告，单独使用各参数时输出格式保持原样。
+
+## 对比迁移输入
+
+运行 `python -m migreplay validate --manifest new/case.json --compare old/case.json`，按相对名称和内容摘要列出新增、删除和修改的文件。两份案例都要通过校验。比较范围限于清单和引用文件，整个过程不执行 SQL。

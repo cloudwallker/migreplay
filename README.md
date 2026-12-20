@@ -124,3 +124,7 @@ Use `validate --manifest case.json --fingerprint` before a replay to compare inp
 ## Pin the plan to its input
 
 `migreplay validate --manifest examples/notes-loss/case.json --plan --fingerprint` returns both views in one JSON object. The statement counts and digest come from the same loaded input. No SQL runs and no report files are written. Each flag used alone retains its original output.
+
+## Compare migration inputs
+
+Run `python -m migreplay validate --manifest new/case.json --compare old/case.json` to see added, removed and modified input files. Both cases must validate. Only referenced files and the manifests are compared by relative name and content hash. SQL stays unexecuted.

@@ -54,6 +54,8 @@ def main(argv=None):
     validate = commands.add_parser('validate', help='Load a case and its SQL sources without running migrations.')
     validate.add_argument('--manifest', required=True, type=Path)
     validate.add_argument('--fingerprint', action='store_true', help='Hash the input bundle without executing SQL.')
+    validate.add_argument('--compare', type=Path, metavar='BASE_MANIFEST',
+                          help='Compare input files to another case without executing SQL.')
     validate.add_argument('--plan', action='store_true', help='Show migration order and statement counts as JSON.')
     demo = commands.add_parser('demo')
     demo.add_argument('--case', choices=demo_cases, help='Rehearse only the selected bundled migration case.')
@@ -63,6 +65,16 @@ def main(argv=None):
         if args.command == 'validate':
             case = load_case(args.manifest.absolute(), Limits())
             result = {}
+            if args.compare is not None:
+                baseline = load_case(args.compare.absolute(), Limits())
+                previous = {source.label: source.sha256 for source in baseline.sources}
+                current = {source.label: source.sha256 for source in case.sources}
+                result['changes'] = {
+                    'added': sorted(current.keys() - previous.keys()),
+                    'removed': sorted(previous.keys() - current.keys()),
+                    'modified': sorted(label for label in current.keys() & previous.keys()
+                                       if previous[label] != current[label]),
+                }
             if args.fingerprint:
                 manifest = [[s.label, s.bytes, s.sha256] for s in case.sources]
                 payload = json.dumps(manifest, separators=(',', ':'), ensure_ascii=True).encode('ascii')

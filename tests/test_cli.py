@@ -44,6 +44,26 @@ class CliTests(unittest.TestCase):
             self.assertEqual(data['down'][-1]['id'], '001')
             self.assertNotIn('987654', result.stdout)
 
+    def test_compare_reports_file_changes_without_running_or_printing_sql(self):
+        source = ROOT / 'examples' / 'notes-loss'
+        with tempfile.TemporaryDirectory() as tmp:
+            clone = Path(tmp) / 'case'
+            shutil.copytree(source, clone)
+            args = ['validate', '--manifest', clone / 'case.json', '--compare', source / 'case.json']
+            same = self.invoke(*args)
+            self.assertEqual(same.returncode, 0, same.stderr)
+            self.assertFalse(any(json.loads(same.stdout)['changes'].values()))
+            case = json.loads((clone / 'case.json').read_text(encoding='utf-8'))
+            old = case['migrations'][0]['up']
+            (clone / old).rename(clone / 'new.sql')
+            case['migrations'][0]['up'] = 'new.sql'
+            (clone / 'case.json').write_text(json.dumps(case), encoding='utf-8')
+            changed = self.invoke(*args, '--fingerprint')
+            self.assertEqual(changed.returncode, 0, changed.stderr)
+            self.assertEqual(json.loads(changed.stdout)['changes'],
+                             {'added': ['new.sql'], 'removed': [old], 'modified': ['case.json']})
+            self.assertNotIn(str(clone), changed.stdout)
+
     def test_input_fingerprint_survives_relocation_and_detects_sql_changes(self):
         source = ROOT / 'examples' / 'notes-loss'
         def fingerprint(folder):
